@@ -3,10 +3,7 @@ import sys
 
 import matplotlib.pyplot as plt
 
-
-def load_labels(path):
-	with open(path) as f:
-		return [line.strip() for line in f if line.strip()]
+from utils.utils import load_labels
 
 
 def confusion_matrix(truth, pred, labels):

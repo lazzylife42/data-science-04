@@ -21,3 +21,6 @@ env/
 
 # PDF
 *.pdf
+
+# Ruff
+.ruff_cache/
