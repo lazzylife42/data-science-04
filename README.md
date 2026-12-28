@@ -3,7 +3,7 @@
 Prérequis : [uv](https://docs.astral.sh/uv/) (`brew install uv`).
 
 ```sh
-uv sync                                                  # crée .venv et installe les dépendances
+uv sync
 uv run ex00/Confusion_Matrix.py predictions.txt truth.txt
 ```
 
@@ -113,11 +113,39 @@ $$r_{pb} = \frac{\bar{x}_{Sith} - \bar{x}_{Jedi}}{s_x} \sqrt{p(1 - p)}$$
 
 ## ex02 : Variances
 
-- **Variance** : à quel point les valeurs s'écartent de la moyenne.
-- **Standardisation** : remettre chaque colonne à moyenne 0 et écart-type 1. **Normalisation** : entre 0 et 1.
-- **PCA** : crée de nouveaux axes (composantes) qui résument l'info en moins de dimensions.
-- **Explained variance ratio** : part de l'info totale portée par chaque composante.
-- **Variance cumulée** : somme de ces parts. Combien de composantes pour atteindre 90 % ?
+**TLDR** : la PCA remplace les colonnes par de nouveaux axes (composantes), classés par variance captée. 7 composantes suffisent pour dépasser 90 %.
+
+### Variance
+
+Dispersion autour de la moyenne. L'écart-type est sa racine carrée (même unité que les données).
+
+$$Var(x) = \frac{1}{n} \sum (x_i - \bar{x})^2$$
+
+Le carré évite que les écarts positifs et négatifs s'annulent.
+
+### Standardisation
+
+$$z = \frac{x - \bar{x}}{\sigma}$$
+
+- Chaque colonne passe à moyenne 0 et variance 1. Sans ça, `Sprint` écraserait `Mass` juste à cause des unités.
+- Le **centrage** amène le nuage sur l'origine, la **division** met les colonnes à la même échelle.
+- `PCA` de sklearn centre toute seule, mais ne divise pas par l'écart-type.
+- (**Normalisation** : ramener entre 0 et 1.)
+
+### PCA
+
+- **PC1** : la droite passant par l'origine qui capte le plus de variance. **PC2** et suivantes : perpendiculaires aux précédentes, sur ce qui reste.
+- **Composante** ≠ colonne : c'est un mélange pondéré de **toutes** les colonnes (poids dans `pca.components_`).
+- `explained_variance_ratio_` : part de variance portée par chaque composante. Le cumul (`np.cumsum`) donne le nombre à garder.
+
+### `knight` inclus ou pas ?
+
+| | avec `knight` | sans `knight` | sujet |
+|---|---|---|---|
+| 1re composante | 44.89 % | 44.21 % | 44.90 % |
+| cumul à 7 | 90.11 % | 90.59 % | 90.45 % |
+
+`knight` est inclus pour reproduire les 31 valeurs du sujet. La conclusion est la même sans. Pour un modèle prédictif (ex04 à ex06), il ne doit jamais être dans les features.
 
 ## ex03 : Sélection de features (VIF)
 
@@ -143,4 +171,3 @@ $$r_{pb} = \frac{\bar{x}_{Sith} - \bar{x}_{Jedi}}{s_x} \sqrt{p(1 - p)}$$
 
 - **Logistic Regression** : classification malgré le nom. Donne une probabilité.
 - **Voting Classifier** : plusieurs modèles votent. *Hard* = majorité des prédictions, *soft* = moyenne des probabilités.
- 
