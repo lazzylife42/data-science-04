@@ -149,11 +149,33 @@ $$z = \frac{x - \bar{x}}{\sigma}$$
 
 ## ex03 : Sélection de features (VIF)
 
-- **Multicolinéarité** : des features qui disent presque la même chose.
-- **R²** : part d'une variable expliquée par les autres (0 à 1).
-- **VIF** : à quel point une feature est prédictible par les autres. Élevé = redondante.
-- **Tolerance** : 1 / VIF.
-- **Intercept / constante** : terme fixe d'une régression. Il compte dans le calcul du VIF.
+**TLDR** : le VIF mesure à quel point une colonne est reconstructible à partir des autres (**multicolinéarité**). On retire la pire, on recalcule, jusqu'à avoir tout sous 5.
+
+### VIF et tolérance
+
+Pour chaque feature, une régression linéaire la prédit à partir de toutes les autres, ce qui donne $R_j^2$ (avec intercept).
+
+$$VIF_j = \frac{1}{1 - R_j^2} \qquad Tolerance_j = 1 - R_j^2 = \frac{1}{VIF_j}$$
+
+| R² | VIF | lecture |
+|---|---|---|
+| 0 | 1 | totalement unique |
+| 0.8 | 5 | seuil du sujet |
+| 0.9 | 10 | très redondante |
+| 0.99 | 100 | quasi un doublon |
+
+### Élimination
+
+- `knight` est exclu : c'est ce qu'on veut prédire.
+- On retire **une seule** feature (le VIF max) puis on **recalcule**, car tous les VIF changent. Exemple : `Lightsaber` part de 48 et finit à 2 sans être retiré.
+- Une feature retirée n'est pas forcément inutile : son info est en grande partie dans les autres. Le VIF ne mesure pas le pouvoir prédictif.
+- La standardisation ne change pas le VIF (R² est insensible à l'échelle).
+
+### Résultat
+
+17 features retirées, 13 gardées, toutes sous 5 (max : `Repulse`, 4.98) :
+
+`Hability`, `Agility`, `Reactivity`, `Midi-chlorien`, `Push`, `Lightsaber`, `Survival`, `Repulse`, `Friendship`, `Blocking`, `Deflection`, `Mass`, `Burst`
 
 ## ex04 : Arbre / Forêt
 
