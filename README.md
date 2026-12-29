@@ -1,12 +1,13 @@
 # data-science-04
 
-Prérequis : [uv](https://docs.astral.sh/uv/) (`brew install uv`).
+Prérequis : [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`, sans droits admin).
 
 ```sh
 uv sync
 uv run ex00/Confusion_Matrix.py predictions.txt truth.txt
 uv run ex04/Tree.py Train_knight.csv Test_knight.csv
 uv run ex05/KNN.py Train_knight.csv Test_knight.csv
+uv run ex06/democracy.py Train_knight.csv Test_knight.csv
 ```
 
 Sans écran (Codespaces, backend `Agg`), les graphes sont sauvés en `.svg` au lieu d'être affichés.
@@ -270,8 +271,38 @@ $$d(a, b) = \sqrt{\sum_j (a_j - b_j)^2}$$
 
 ## ex06 : Vote
 
-- **Logistic Regression** : classification malgré le nom. Donne une probabilité.
-- **Voting Classifier** : plusieurs modèles votent. *Hard* = majorité des prédictions, *soft* = moyenne des probabilités.
+**TLDR** : trois modèles différents donnent leurs probabilités, on en fait la moyenne. f1 1.000 sur la validation (seuil du sujet : 0.94).
+
+### Voting Classifier
+
+- **Hard** : chaque modèle donne une classe, la majorité gagne.
+- **Soft** (retenu) : moyenne des probabilités, la classe la plus haute gagne. Un modèle très sûr pèse plus qu'un modèle hésitant.
+
+$$P(c \mid x) = \frac{1}{3} \sum_{m=1}^{3} P_m(c \mid x)$$
+
+- Le vote aide surtout quand les modèles se trompent **différemment**.
+
+### Les trois votants
+
+| modèle | comment il décide | f1 validation seul |
+|---|---|---|
+| Random Forest (100 arbres) | seuils sur les features | 0.923 |
+| KNN (`k=11`, standardisé) | voisins les plus proches | 1.000 |
+| TabPFN v2 | transformer pré-entraîné | 1.000 |
+| **Vote** | moyenne des trois | **1.000** |
+
+### TabPFN
+
+- Modèle de fondation pour les tableaux, pré-entraîné sur des données synthétiques.
+- `fit` n'ajuste pas ses poids : le train sert de contexte à la prédiction.
+- L'attention s'applique entre colonnes et entre lignes (un chevalier de test « regarde » ceux du train).
+- Version **v2** : pas de token. Le premier lancement télécharge les poids (environ 29 Mo, internet requis).
+- PyTorch est pris sur l'index **CPU** (voir `pyproject.toml`). Environ 1 min sur 2 coeurs.
+
+### Méthode
+
+1. Train découpé en 80 % / 20 % (`stratify=y`, `random_state=42`), f1 macro du vote.
+2. Réentraînement sur tout le train, prédictions du test dans `Voting.txt`.
 
 ## Questions de soutenance
 
@@ -287,3 +318,6 @@ $$d(a, b) = \sqrt{\sum_j (a_j - b_j)^2}$$
 | ex05 : pourquoi standardiser ? | la distance serait dominée par les grandes unités |
 | ex05 : 1.000, c'est crédible ? | découpage favorable sur 80 lignes, environ 0.95 en validation croisée |
 | ex05 : pourquoi ne pas prendre `k=1` ? | il suit le bruit du train |
+| ex06 : hard ou soft ? | soft : on garde la confiance de chaque modèle |
+| ex06 : TabPFN apprend-il sur ton train ? | non, ses poids ne bougent pas, le train est son contexte |
+| ex06 : le vote fait-il mieux que le KNN seul ? | pas sur ce découpage (1.000 des deux côtés) |

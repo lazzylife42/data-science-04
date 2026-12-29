@@ -1,10 +1,10 @@
 [project]
 name = "data-science-04"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "Piscine data science, module 4 (42)"
 readme = "README.md"
 authors = [
-    { name = "Don Lazzylife", email = "88842775+lazzylife42@users.noreply.github.com" }
+    { name = "smonte-e", email = "smonte-e@student.42lausanne.ch" }
 ]
 requires-python = ">=3.12"
 dependencies = [
@@ -14,7 +14,10 @@ dependencies = [
     "scikit-learn>=1.10.0",
     "seaborn>=0.13.2",
     "statsmodels>=0.15.0",
+    "tabpfn>=10.5.0",
+    "torch>=2.16.0",
 ]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -27,5 +30,16 @@ dev = [
     "ipykernel>=7.4.0",
 ]
 
+[tool.uv]
+link-mode = "copy"
+
 [tool.ruff.format]
 indent-style = "tab"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

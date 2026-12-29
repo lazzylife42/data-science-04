@@ -24,6 +24,7 @@ env/
 *.svg
 Tree.txt
 KNN.txt
+Voting.txt
 
 
 # Ruff
