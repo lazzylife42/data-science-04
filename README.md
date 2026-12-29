@@ -189,6 +189,18 @@ $$VIF_j = \frac{1}{1 - R_j^2} \qquad Tolerance_j = 1 - R_j^2 = \frac{1}{VIF_j}$$
 - À chaque noeud, l'arbre choisit la question dont les deux branches ont le **Gini moyen pondéré** le plus bas. **Gini** = impureté (0 = une seule classe).
 - Seul, il découpe jusqu'à des feuilles pures : il apprend le bruit (**overfitting**). Freins possibles : `max_depth`, `min_samples_leaf`.
 
+$$Gini = 1 - \sum_{k} p_k^2$$
+
+$p_k$ : proportion de la classe $k$ dans le noeud. Avec 2 classes : 0 = pur, 0.5 = moitié / moitié.
+
+Score d'une question (le plus bas gagne) :
+
+$$Gini_{split} = \frac{n_g}{n} Gini_g + \frac{n_d}{n} Gini_d$$
+
+$n_g$, $n_d$ : nombre d'élèves à gauche et à droite.
+
+Exemple (racine de l'arbre du sujet, 145 et 236 élèves) : $1 - (145/381)^2 - (236/381)^2 \approx 0.471$.
+
 ### Random Forest
 
 Deux hasards rendent les arbres différents :
