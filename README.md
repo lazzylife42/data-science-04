@@ -1,4 +1,4 @@
-# data-science-04
+# data-science-04 : The futur
 
 Prérequis : [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`, sans droits admin).
 
