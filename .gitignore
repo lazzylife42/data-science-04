@@ -23,6 +23,7 @@ env/
 *.pdf
 *.svg
 Tree.txt
+KNN.txt
 
 
 # Ruff

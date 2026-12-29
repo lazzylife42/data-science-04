@@ -41,8 +41,7 @@ def evaluate(model, X, y):
 
 def main():
 	if len(sys.argv) != 3:
-		print(f"usage: {sys.argv[0]} Train_knight.csv Test_knight.csv",
-			  file=sys.stderr)
+		print(f"usage: {sys.argv[0]} Train_knight.csv Test_knight.csv", file=sys.stderr)
 		sys.exit(1)
 	try:
 		df_train = load_dataset(ROOT / sys.argv[1])

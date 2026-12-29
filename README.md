@@ -6,6 +6,7 @@ Prérequis : [uv](https://docs.astral.sh/uv/) (`brew install uv`).
 uv sync
 uv run ex00/Confusion_Matrix.py predictions.txt truth.txt
 uv run ex04/Tree.py Train_knight.csv Test_knight.csv
+uv run ex05/KNN.py Train_knight.csv Test_knight.csv
 ```
 
 Sans écran (Codespaces, backend `Agg`), les graphes sont sauvés en `.svg` au lieu d'être affichés.
@@ -229,9 +230,43 @@ Le graphe d'une forêt montre **un seul** de ses arbres (`estimators_[0]`), pas 
 
 ## ex05 : KNN
 
-- **KNN** : un point prend la classe majoritaire de ses k plus proches voisins.
-- **Distance euclidienne** : distance « à la règle ». Sensible à l'échelle des colonnes.
-- **Pipeline** : enchaîne des étapes (mise à l'échelle puis modèle) appliquées pareil en train et en prédiction.
+**TLDR** : un chevalier prend la classe majoritaire de ses `k` voisins les plus proches. Avec standardisation et `k=11`, 1.000 sur la validation (environ 0.95 en validation croisée).
+
+### Principe
+
+- Pas vraiment d'apprentissage : le modèle garde le train en mémoire et compare à la prédiction.
+- **Distance euclidienne** entre deux chevaliers $a$ et $b$ :
+
+$$d(a, b) = \sqrt{\sum_j (a_j - b_j)^2}$$
+
+### Standardisation et pipeline
+
+- La distance additionne les écarts : sans mise à l'échelle, les grandes unités écrasent les autres.
+- `make_pipeline(StandardScaler(), KNeighborsClassifier(k))` : moyenne et écart-type appris sur le train seulement, puis réutilisés sur la validation et le test (pas de fuite).
+
+### Choix de k
+
+| k | effet |
+|---|---|
+| petit | frontière irrégulière, suit le bruit (**overfitting**) |
+| grand | frontière lissée, finit par toujours voter la classe majoritaire (**underfitting**) |
+
+- `k` de 1 à 30, noté sur la validation. Le meilleur est gardé (à égalité, le plus petit).
+- Courbe en dents de scie au début : avec `k` pair il peut y avoir égalité, tranchée ici pour `Jedi` (première classe).
+
+### Méthode et résultat
+
+1. Train découpé en 80 % / 20 % (`stratify=y`, `random_state=42`).
+2. Accuracy et f1 macro pour chaque `k`, graphe de l'accuracy dans `KNN.svg`.
+3. Réentraînement sur tout le train avec le meilleur `k`, prédictions du test dans `KNN.txt`.
+
+| k | accuracy validation |
+|---|---|
+| 1 | 0.925 |
+| 2 | 0.875 |
+| 11 (retenu) | **1.000** |
+
+1.000 = 80 bonnes réponses sur 80, avec un découpage favorable : sur 50 découpages, `k=11` donne 0.961 en moyenne (de 0.888 à 1.000).
 
 ## ex06 : Vote
 
@@ -249,3 +284,6 @@ Le graphe d'une forêt montre **un seul** de ses arbres (`estimators_[0]`), pas 
 | ex04 : pourquoi une validation ? | le test n'a pas les réponses |
 | ex04 : pourquoi `random_state` ? | résultats reproductibles |
 | ex04 : 0.923 est-il garanti sur le test ? | non, c'est une estimation sur 80 lignes |
+| ex05 : pourquoi standardiser ? | la distance serait dominée par les grandes unités |
+| ex05 : 1.000, c'est crédible ? | découpage favorable sur 80 lignes, environ 0.95 en validation croisée |
+| ex05 : pourquoi ne pas prendre `k=1` ? | il suit le bruit du train |
