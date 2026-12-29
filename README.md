@@ -5,7 +5,10 @@ Prérequis : [uv](https://docs.astral.sh/uv/) (`brew install uv`).
 ```sh
 uv sync
 uv run ex00/Confusion_Matrix.py predictions.txt truth.txt
+uv run ex04/Tree.py Train_knight.csv Test_knight.csv
 ```
+
+Sans écran (Codespaces, backend `Agg`), les graphes sont sauvés en `.svg` au lieu d'être affichés.
 
 ## Base
 
@@ -179,9 +182,38 @@ $$VIF_j = \frac{1}{1 - R_j^2} \qquad Tolerance_j = 1 - R_j^2 = \frac{1}{VIF_j}$$
 
 ## ex04 : Arbre / Forêt
 
-- **Decision Tree** : suite de questions « X ≤ seuil ? » jusqu'à une décision.
-- **Gini** : impureté d'un nœud (0 = une seule classe).
-- **Random Forest** : beaucoup d'arbres légèrement différents qui votent.
+**TLDR** : un arbre pose des questions « X ≤ seuil ? ». Une forêt fait voter 100 arbres différents. La forêt est retenue (f1 0.923 contre 0.874).
+
+### Decision Tree
+
+- À chaque noeud, l'arbre choisit la question dont les deux branches ont le **Gini moyen pondéré** le plus bas. **Gini** = impureté (0 = une seule classe).
+- Seul, il découpe jusqu'à des feuilles pures : il apprend le bruit (**overfitting**). Freins possibles : `max_depth`, `min_samples_leaf`.
+
+### Random Forest
+
+Deux hasards rendent les arbres différents :
+
+- **Bagging** : chaque arbre reçoit un tirage des **lignes** avec remise.
+- **Sélection de features** : à chaque noeud, seul un sous-ensemble des **colonnes** est proposé.
+
+Le vote réduit la variance, d'autant plus que les arbres sont peu corrélés :
+
+$$Var = \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2$$
+
+($B$ arbres, $\sigma^2$ variance d'un arbre, $\rho$ corrélation entre arbres.)
+
+### Méthode
+
+1. Train découpé en 80 % / 20 % (`stratify=y`, `random_state=42`).
+2. Les deux modèles sont entraînés sur les 80 % et notés (f1 macro) sur les 20 %.
+3. Le meilleur est réentraîné sur tout le train, puis prédit le test dans `Tree.txt`.
+
+| modèle | f1 validation |
+|---|---|
+| Decision Tree | 0.874 |
+| Random Forest (100 arbres) | **0.923** |
+
+Le graphe d'une forêt montre **un seul** de ses arbres (`estimators_[0]`), pas le modèle entier. Pas de standardisation : un arbre compare à des seuils.
 
 ## ex05 : KNN
 
@@ -193,3 +225,15 @@ $$VIF_j = \frac{1}{1 - R_j^2} \qquad Tolerance_j = 1 - R_j^2 = \frac{1}{VIF_j}$$
 
 - **Logistic Regression** : classification malgré le nom. Donne une probabilité.
 - **Voting Classifier** : plusieurs modèles votent. *Hard* = majorité des prédictions, *soft* = moyenne des probabilités.
+
+## Questions de soutenance
+
+| question | réponse courte |
+|---|---|
+| ex00 : pourquoi le F1 et pas la moyenne ? | la moyenne harmonique punit le déséquilibre precision / recall |
+| ex01 : et si on encode `Sith=0` ? | seul le signe de la ligne `knight` change |
+| ex02 : pourquoi standardiser ? | sinon les grandes unités dominent la variance |
+| ex03 : pourquoi retirer une feature à la fois ? | tous les VIF changent après chaque retrait |
+| ex04 : pourquoi une validation ? | le test n'a pas les réponses |
+| ex04 : pourquoi `random_state` ? | résultats reproductibles |
+| ex04 : 0.923 est-il garanti sur le test ? | non, c'est une estimation sur 80 lignes |

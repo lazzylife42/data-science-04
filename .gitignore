@@ -19,8 +19,11 @@ env/
 .vscode/
 .idea/
 
-# PDF
+# Files
 *.pdf
+*.svg
+Tree.txt
+
 
 # Ruff
 .ruff_cache/
